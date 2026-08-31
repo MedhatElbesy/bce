@@ -15,9 +15,16 @@ export type RefreshTokenDocument = HydratedDocument<RefreshToken>;
  * ADR-026 — this shape supports adding it later (a new row per issuance,
  * old one revoked) without a schema change, but does not implement it.
  */
-@Schema({ timestamps: { createdAt: true, updatedAt: false }, collection: 'refreshtokens' })
+@Schema({
+  timestamps: { createdAt: true, updatedAt: false },
+  collection: 'refreshtokens',
+})
 export class RefreshToken {
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: User.name, required: true })
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: User.name,
+    required: true,
+  })
   userId: Types.ObjectId;
 
   @Prop({ required: true, unique: true })

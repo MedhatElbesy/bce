@@ -26,7 +26,11 @@ describe('RequirementVersionSchema', () => {
       userStoryTitle: 'As a customer, I want to log in',
       userStoryDescription: 'So that I can access my account',
       acceptanceCriteria: [
-        { given: 'valid credentials', when: 'submitting login', then: 'access is granted' },
+        {
+          given: 'valid credentials',
+          when: 'submitting login',
+          then: 'access is granted',
+        },
       ],
     },
     templateSnapshot: {

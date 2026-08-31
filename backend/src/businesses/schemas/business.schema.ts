@@ -20,7 +20,11 @@ export enum BusinessStatus {
  */
 @Schema({ timestamps: true, collection: 'businesses' })
 export class Business {
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: Company.name, required: true })
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: Company.name,
+    required: true,
+  })
   companyId: Types.ObjectId;
 
   @Prop({ required: true, trim: true })
@@ -40,7 +44,11 @@ export class Business {
   })
   status: BusinessStatus;
 
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: User.name, required: true })
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: User.name,
+    required: true,
+  })
   createdBy: Types.ObjectId;
 }
 

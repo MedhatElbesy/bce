@@ -28,19 +28,23 @@ describe('LibraryItemSchema', () => {
     expect(doc.validateSync()).toBeUndefined();
   });
 
-  it.each(['Sub-Flow', 'Scenario', 'Behavior', 'Expected Result', 'Acceptance Criteria', 'Business Rule'])(
-    'rejects the legacy type value "%s"',
-    (legacyType) => {
-      const doc = new LibraryItemModel({
-        libraryId: new Types.ObjectId(),
-        type: legacyType,
-        name: 'Node',
-        createdBy: new Types.ObjectId(),
-        updatedBy: new Types.ObjectId(),
-      });
-      expect(doc.validateSync()?.errors.type).toBeDefined();
-    },
-  );
+  it.each([
+    'Sub-Flow',
+    'Scenario',
+    'Behavior',
+    'Expected Result',
+    'Acceptance Criteria',
+    'Business Rule',
+  ])('rejects the legacy type value "%s"', (legacyType) => {
+    const doc = new LibraryItemModel({
+      libraryId: new Types.ObjectId(),
+      type: legacyType,
+      name: 'Node',
+      createdBy: new Types.ObjectId(),
+      updatedBy: new Types.ObjectId(),
+    });
+    expect(doc.validateSync()?.errors.type).toBeDefined();
+  });
 
   it('supports arbitrary tree depth via self-referencing parentId, no fixed hierarchy fields', () => {
     expect(LibraryItemSchema.path('parentId')).toBeDefined();

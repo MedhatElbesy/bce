@@ -24,10 +24,18 @@ export enum CompanyMembershipStatus {
  */
 @Schema({ timestamps: true, collection: 'companymemberships' })
 export class CompanyMembership {
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: User.name, required: true })
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: User.name,
+    required: true,
+  })
   userId: Types.ObjectId;
 
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: Company.name, required: true })
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: Company.name,
+    required: true,
+  })
   companyId: Types.ObjectId;
 
   @Prop({ type: String, enum: CompanyRole, required: true })

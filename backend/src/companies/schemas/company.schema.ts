@@ -25,7 +25,11 @@ export class Company {
   @Prop()
   logo?: string;
 
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: User.name, required: true })
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: User.name,
+    required: true,
+  })
   createdBy: Types.ObjectId;
 
   @Prop({

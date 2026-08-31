@@ -4,6 +4,7 @@ import {
   RequirementVersion,
   RequirementVersionSchema,
 } from './schemas/requirement-version.schema';
+import { RequirementVersionsService } from './requirement-versions.service';
 
 @Module({
   imports: [
@@ -11,6 +12,7 @@ import {
       { name: RequirementVersion.name, schema: RequirementVersionSchema },
     ]),
   ],
-  exports: [MongooseModule],
+  providers: [RequirementVersionsService],
+  exports: [MongooseModule, RequirementVersionsService],
 })
 export class RequirementVersionsModule {}

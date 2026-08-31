@@ -27,13 +27,25 @@ export enum RequirementStatus {
  */
 @Schema({ timestamps: true, collection: 'requirements' })
 export class Requirement {
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: Project.name, required: true })
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: Project.name,
+    required: true,
+  })
   projectId: Types.ObjectId;
 
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: Company.name, default: null })
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: Company.name,
+    default: null,
+  })
   companyId: Types.ObjectId | null;
 
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: Business.name, default: null })
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: Business.name,
+    default: null,
+  })
   businessId: Types.ObjectId | null;
 
   @Prop({ required: true, trim: true })
@@ -51,7 +63,11 @@ export class Requirement {
   @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'RequirementVersion' })
   currentVersionId?: Types.ObjectId;
 
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: User.name, required: true })
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: User.name,
+    required: true,
+  })
   createdBy: Types.ObjectId;
 }
 

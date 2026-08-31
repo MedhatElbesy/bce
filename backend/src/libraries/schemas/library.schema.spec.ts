@@ -5,7 +5,10 @@ describe('LibrarySchema', () => {
   const LibraryModel = mongoose.model(Library.name, LibrarySchema);
 
   it('allows a System Library with no companyId/ownerUserId', () => {
-    const doc = new LibraryModel({ scope: LibraryScope.SYSTEM, name: 'System' });
+    const doc = new LibraryModel({
+      scope: LibraryScope.SYSTEM,
+      name: 'System',
+    });
     expect(doc.validateSync()).toBeUndefined();
   });
 
@@ -19,12 +22,18 @@ describe('LibrarySchema', () => {
   });
 
   it('requires companyId for a Company Library', () => {
-    const doc = new LibraryModel({ scope: LibraryScope.COMPANY, name: 'Co Library' });
+    const doc = new LibraryModel({
+      scope: LibraryScope.COMPANY,
+      name: 'Co Library',
+    });
     expect(doc.validateSync()?.errors.companyId).toBeDefined();
   });
 
   it('requires ownerUserId for a Personal Library', () => {
-    const doc = new LibraryModel({ scope: LibraryScope.PERSONAL, name: 'My Library' });
+    const doc = new LibraryModel({
+      scope: LibraryScope.PERSONAL,
+      name: 'My Library',
+    });
     expect(doc.validateSync()?.errors.ownerUserId).toBeDefined();
   });
 

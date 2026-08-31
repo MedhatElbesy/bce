@@ -27,10 +27,18 @@ export enum BusinessMembershipStatus {
  */
 @Schema({ timestamps: true, collection: 'businessmemberships' })
 export class BusinessMembership {
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: User.name, required: true })
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: User.name,
+    required: true,
+  })
   userId: Types.ObjectId;
 
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: Business.name, required: true })
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: Business.name,
+    required: true,
+  })
   businessId: Types.ObjectId;
 
   @Prop({ type: String, enum: BusinessRole, required: true })
@@ -44,7 +52,11 @@ export class BusinessMembership {
   })
   status: BusinessMembershipStatus;
 
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: User.name, required: true })
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: User.name,
+    required: true,
+  })
   grantedBy: Types.ObjectId;
 
   @Prop({ required: true })

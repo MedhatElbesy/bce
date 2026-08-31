@@ -99,7 +99,11 @@ export class Project {
   @Prop({ trim: true })
   additionalNotes?: string;
 
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: User.name, required: true })
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: User.name,
+    required: true,
+  })
   createdBy: Types.ObjectId;
 }
 

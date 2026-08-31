@@ -1,6 +1,10 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import { RefreshToken, RefreshTokenSchema } from './schemas/refresh-token.schema';
+import {
+  RefreshToken,
+  RefreshTokenSchema,
+} from './schemas/refresh-token.schema';
+import { RefreshTokensService } from './refresh-tokens.service';
 
 @Module({
   imports: [
@@ -8,6 +12,7 @@ import { RefreshToken, RefreshTokenSchema } from './schemas/refresh-token.schema
       { name: RefreshToken.name, schema: RefreshTokenSchema },
     ]),
   ],
-  exports: [MongooseModule],
+  providers: [RefreshTokensService],
+  exports: [MongooseModule, RefreshTokensService],
 })
 export class RefreshTokensModule {}

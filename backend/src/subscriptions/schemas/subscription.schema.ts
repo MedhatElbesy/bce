@@ -65,7 +65,8 @@ export class Subscription {
 export const SubscriptionSchema = SchemaFactory.createForClass(Subscription);
 
 SubscriptionSchema.pre('validate', function (next) {
-  this.ownerModel = this.ownerType === OwnerType.INDIVIDUAL ? 'User' : 'Company';
+  this.ownerModel =
+    this.ownerType === OwnerType.INDIVIDUAL ? 'User' : 'Company';
   next();
 });
 

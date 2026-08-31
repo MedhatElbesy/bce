@@ -58,7 +58,9 @@ export const LibrarySchema = SchemaFactory.createForClass(Library);
 LibrarySchema.pre('validate', function (next) {
   if (this.scope === LibraryScope.SYSTEM) {
     if (this.companyId || this.ownerUserId) {
-      return next(new Error('System Library must not have companyId or ownerUserId.'));
+      return next(
+        new Error('System Library must not have companyId or ownerUserId.'),
+      );
     }
   } else if (this.scope === LibraryScope.COMPANY) {
     if (this.ownerUserId) {

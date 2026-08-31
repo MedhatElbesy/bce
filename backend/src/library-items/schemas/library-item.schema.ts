@@ -42,10 +42,18 @@ export enum LibraryItemStatus {
  */
 @Schema({ timestamps: true, collection: 'libraryitems' })
 export class LibraryItem {
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: Library.name, required: true })
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: Library.name,
+    required: true,
+  })
   libraryId: Types.ObjectId;
 
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'LibraryItem', default: null })
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'LibraryItem',
+    default: null,
+  })
   parentId: Types.ObjectId | null;
 
   @Prop({ type: String, enum: LibraryItemType, required: true })
@@ -101,10 +109,18 @@ export class LibraryItem {
   @Prop()
   priority?: number;
 
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: User.name, required: true })
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: User.name,
+    required: true,
+  })
   createdBy: Types.ObjectId;
 
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: User.name, required: true })
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: User.name,
+    required: true,
+  })
   updatedBy: Types.ObjectId;
 }
 

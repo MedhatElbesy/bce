@@ -76,7 +76,11 @@ describe('ProjectSchema', () => {
       createdBy: new Types.ObjectId(),
     });
     expect(doc.status).toBe(ProjectStatus.DRAFT);
-    expect(Object.values(ProjectStatus)).toEqual(['draft', 'active', 'archived']);
+    expect(Object.values(ProjectStatus)).toEqual([
+      'draft',
+      'active',
+      'archived',
+    ]);
   });
 
   it('marks ownerType as immutable', () => {

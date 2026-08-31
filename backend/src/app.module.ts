@@ -16,6 +16,12 @@ import { LibrariesModule } from './libraries/libraries.module';
 import { LibraryItemsModule } from './library-items/library-items.module';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module';
 import { RefreshTokensModule } from './refresh-tokens/refresh-tokens.module';
+import { AuthModule } from './auth/auth.module';
+import { RenderingModule } from './rendering/rendering.module';
+import { DashboardModule } from './dashboard/dashboard.module';
+import { ExportModule } from './export/export.module';
+import { SystemAdminModule } from './system-admin/system-admin.module';
+import { ContributionsModule } from './contributions/contributions.module';
 
 @Module({
   imports: [
@@ -30,7 +36,7 @@ import { RefreshTokensModule } from './refresh-tokens/refresh-tokens.module';
       }),
     }),
 
-    // Module 38 — database/schema layer only. No auth, RBAC, or domain
+    // Module 38 — database/schema layer only. No RBAC or business-domain
     // controllers/services beyond schema registration are implemented here
     // (see FINAL_ARCHITECTURE_DECISIONS_V4.md, Module_38_MongoDB_Database_
     // Architecture_and_Mongoose_Schemas.md).
@@ -46,6 +52,12 @@ import { RefreshTokensModule } from './refresh-tokens/refresh-tokens.module';
     LibraryItemsModule,
     SubscriptionsModule,
     RefreshTokensModule,
+    AuthModule,
+    RenderingModule,
+    DashboardModule,
+    ExportModule,
+    SystemAdminModule,
+    ContributionsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

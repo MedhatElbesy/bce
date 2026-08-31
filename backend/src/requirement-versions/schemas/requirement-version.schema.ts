@@ -15,7 +15,11 @@ export type RequirementVersionDocument = HydratedDocument<RequirementVersion>;
  */
 @Schema({ _id: false })
 class SelectedItemSnapshot {
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'LibraryItem', required: true })
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'LibraryItem',
+    required: true,
+  })
   libraryItemId: Types.ObjectId;
 
   @Prop({ required: true })
@@ -65,7 +69,11 @@ const RenderedOutputSchema = SchemaFactory.createForClass(RenderedOutput);
 /** The Template LibraryItem's content/version used to render this version. */
 @Schema({ _id: false })
 class TemplateSnapshot {
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'LibraryItem', required: true })
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'LibraryItem',
+    required: true,
+  })
   templateItemId: Types.ObjectId;
 
   @Prop({ required: true })
@@ -79,7 +87,11 @@ const TemplateSnapshotSchema = SchemaFactory.createForClass(TemplateSnapshot);
 /** The GenerationRule LibraryItem's content/version applied for this version. */
 @Schema({ _id: false })
 class GenerationSnapshot {
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'LibraryItem', required: true })
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'LibraryItem',
+    required: true,
+  })
   generationRuleItemId: Types.ObjectId;
 
   @Prop({ required: true })
@@ -108,9 +120,16 @@ const GenerationSnapshotSchema =
  * lookup), never directly by tenant scope, so denormalizing further would
  * add write-sync surface with no read benefit.
  */
-@Schema({ timestamps: { createdAt: true, updatedAt: false }, collection: 'requirementversions' })
+@Schema({
+  timestamps: { createdAt: true, updatedAt: false },
+  collection: 'requirementversions',
+})
 export class RequirementVersion {
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: Requirement.name, required: true })
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: Requirement.name,
+    required: true,
+  })
   requirementId: Types.ObjectId;
 
   @Prop({ required: true, min: 1 })
@@ -131,7 +150,11 @@ export class RequirementVersion {
   @Prop({ type: GenerationSnapshotSchema, required: true })
   generationSnapshot: GenerationSnapshot;
 
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: User.name, required: true })
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: User.name,
+    required: true,
+  })
   createdBy: Types.ObjectId;
 }
 

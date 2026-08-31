@@ -43,6 +43,9 @@ describe('BusinessMembershipSchema', () => {
   });
 
   it('only exposes business_admin and ba_member as roles', () => {
-    expect(Object.values(BusinessRole)).toEqual(['business_admin', 'ba_member']);
+    expect(Object.values(BusinessRole)).toEqual([
+      'business_admin',
+      'ba_member',
+    ]);
   });
 });

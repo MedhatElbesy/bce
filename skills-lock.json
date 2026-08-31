@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "skills": {
+    "architecture": {
+      "source": "livenetworks/claude-skills",
+      "sourceType": "github",
+      "skillPath": "skills/architecture/SKILL.md",
+      "computedHash": "f71f554a666527967c1b9c6545cea26e895afcff3a12334b835d0c0f9e4bb922"
+    },
+    "caveman": {
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github",
+      "skillPath": "skills/caveman/SKILL.md",
+      "computedHash": "2bc96f7c5d3c82f76714d9ec5027ef72518ede527b009a4cab6afd6db339ada9"
+    },
+    "code-review": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "skillPath": "skills/engineering/code-review/SKILL.md",
+      "computedHash": "caa9a086baaf9e0f7cd71f64edfa83da6821c05e826b083221f3d02e3d6a1905"
+    },
+    "databases": {
+      "source": "diegosouzapw/awesome-omni-skill",
+      "sourceType": "github",
+      "skillPath": "skills/development/databases/SKILL.md",
+      "computedHash": "e64f197d500e734f88c72f6fa26b8ec46f7b2b9c999c3f576d80939d3099882a"
+    },
+    "nodejs": {
+      "source": "blencorp/claude-code-kit",
+      "sourceType": "github",
+      "skillPath": "cli/kits/nodejs/skills/nodejs/SKILL.md",
+      "computedHash": "2818e08e9433335b30a58cad18bcc67a0626554b1fb68731f300a825b1dddb9f"
+    },
+    "skill-test": {
+      "source": "donchitos/Claude-Code-Game-Studios",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/skill-test/SKILL.md",
+      "computedHash": "f75b604b1d055aa40362e7c9c7dba5560e6683a84152a007b7b4a2287b09fdfe"
+    },
+    "testing-e2e": {
+      "source": "agdev/claude-code",
+      "sourceType": "github",
+      "skillPath": "skills/testing-e2e/SKILL.md",
+      "computedHash": "2d2d4e11d920d3222acce2fa969f22d23ac955bba03b1320d8fa20e7a5039461"
+    },
+    "token-efficiency": {
+      "source": "Delphine-L/claude_global",
+      "sourceType": "github",
+      "skillPath": "skills/claude-meta/token-efficiency/SKILL.md",
+      "computedHash": "94754a40b57e4099db737663b50ca9e0eeb4244bed4c3caf4ee6727bb81c8f64"
+    }
+  }
+}

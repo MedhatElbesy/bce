@@ -15,6 +15,9 @@ interface BuilderLibraryNodeProps {
   onReselectChild: (nodeId: string, item?: LibraryItemResponse) => void;
   selectableTypes: string[];
   level?: number;
+  selectedAcceptanceCriteriaIds?: Set<string>;
+  onSelectAC?: (itemId: string, acId: string) => void;
+  onDeselectAC?: (itemId: string, acId: string) => void;
 }
 
 const TYPE_BADGES: Record<string, string> = {
@@ -33,10 +36,20 @@ export function BuilderLibraryNode({
   onReselectChild,
   selectableTypes,
   level = 0,
+  selectedAcceptanceCriteriaIds = new Set(),
+  onSelectAC,
+  onDeselectAC,
 }: BuilderLibraryNodeProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const { data: children = [], isLoading } = useLibraryItemChildren(libraryId, item.id);
-  const hasChildren = children.length > 0;
+
+  // Extract AC from content if present
+  const acceptanceCriteria = (item.content as any)?.acceptanceCriteria || [];
+  const structuredAC = Array.isArray(acceptanceCriteria) && acceptanceCriteria.length > 0
+    ? acceptanceCriteria
+    : [];
+
+  const hasChildren = children.length > 0 || structuredAC.length > 0;
   const isSelectable = selectableTypes.includes(item.type);
   const archivedClass = item.status === 'archived' ? 'opacity-60' : '';
   const badgeClass = TYPE_BADGES[item.type] || 'bg-gray-100 text-gray-700';
@@ -150,6 +163,7 @@ export function BuilderLibraryNode({
             </div>
           ) : (
             <div className="space-y-0">
+              {/* Tree children */}
               {children.map((child) => (
                 <BuilderLibraryNode
                   key={child.id}
@@ -161,8 +175,54 @@ export function BuilderLibraryNode({
                   onReselectChild={onReselectChild}
                   selectableTypes={selectableTypes}
                   level={level + 1}
+                  selectedAcceptanceCriteriaIds={selectedAcceptanceCriteriaIds}
+                  onSelectAC={onSelectAC}
+                  onDeselectAC={onDeselectAC}
                 />
               ))}
+
+              {/* Acceptance Criteria as leaf nodes */}
+              {structuredAC.map((ac: any, index: number) => {
+                const acId = ac.id || `ac-${index}`;
+                const isSelected = selectedAcceptanceCriteriaIds.has(acId);
+
+                return (
+                  <div key={acId} className="ml-4">
+                    <div
+                      className={`
+                        flex items-center gap-2 p-2 rounded transition-colors
+                        ${isSelected ? 'bg-[var(--color-accent)]' : ''}
+                      `}
+                    >
+                      {/* No expand chevron for leaf nodes */}
+                      <div className="w-4 shrink-0" />
+
+                      {/* AC checkbox */}
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={(e) => {
+                          e.stopPropagation();
+                          if (e.target.checked && onSelectAC) {
+                            onSelectAC(item.id, acId);
+                          } else if (!e.target.checked && onDeselectAC) {
+                            onDeselectAC(item.id, acId);
+                          }
+                        }}
+                        className="shrink-0 cursor-pointer"
+                        aria-label={`${isSelected ? 'Deselect' : 'Select'} ${ac.text || ac}`}
+                      />
+
+                      {/* AC content */}
+                      <div className="flex-1 min-w-0">
+                        <span className="text-sm text-[var(--color-foreground)] truncate">
+                          {ac.text || ac}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
         </>

@@ -52,13 +52,32 @@ export class BuilderRenderer {
       context,
     );
 
-    let acceptanceCriteria: AcceptanceCriterionText[] = (
+    // Build set of all selected AC IDs from all items
+    const allSelectedAcIds = new Set<string>();
+    if (input.selectedAcceptanceCriteriaIds) {
+      for (const acIdSet of Object.values(input.selectedAcceptanceCriteriaIds)) {
+        if (acIdSet instanceof Set) {
+          acIdSet.forEach(id => allSelectedAcIds.add(id));
+        }
+      }
+    }
+
+    let acceptanceCriteria: (AcceptanceCriterionText & { _acId?: string })[] = (
       components.acceptanceCriteria ?? []
     ).map((ac) => ({
       given: TemplateEngine.render(ac.given, context),
       when: TemplateEngine.render(ac.when, context),
       then: TemplateEngine.render(ac.then, context),
+      _acId: ac.id, // Store AC ID for filtering
     }));
+
+    // Filter AC by selected AC IDs if any are selected
+    if (allSelectedAcIds.size > 0) {
+      acceptanceCriteria = acceptanceCriteria.filter(
+        (ac) => !ac._acId || allSelectedAcIds.has(ac._acId)
+      );
+    }
+
     acceptanceCriteria.push(...extraCriteria);
 
     // Format transformation: GHERKIN (default) or BULLET_POINTS

@@ -17,6 +17,7 @@ export function useBuilderPreview(
   requirementTitle: string,
   acceptanceCriteriaFormat: AcceptanceCriteriaFormat = 'GHERKIN',
   enabled: boolean = true,
+  selectedAcceptanceCriteriaIds: Record<string, Set<string>> = {},
 ): UseBuilderPreviewReturn {
   const preview = useMemo(() => {
     if (!enabled || !selectedTemplate || !selectedGenerationRule || selectedItems.length === 0) {
@@ -38,6 +39,7 @@ export function useBuilderPreview(
         templateItem: selectedTemplate as any,
         generationRuleItem: selectedGenerationRule as any,
         acceptanceCriteriaFormat,
+        selectedAcceptanceCriteriaIds,
       });
 
       return result.renderedOutput;
@@ -46,7 +48,7 @@ export function useBuilderPreview(
       console.error('[BuilderPreview] Rendering failed:', errorMsg);
       return null;
     }
-  }, [selectedItems, selectedTemplate, selectedGenerationRule, requirementTitle, acceptanceCriteriaFormat, enabled]);
+  }, [selectedItems, selectedTemplate, selectedGenerationRule, requirementTitle, acceptanceCriteriaFormat, enabled, selectedAcceptanceCriteriaIds]);
 
   const error = preview === null && enabled && selectedTemplate && selectedGenerationRule && selectedItems.length > 0 ? 'Rendering error' : null;
 

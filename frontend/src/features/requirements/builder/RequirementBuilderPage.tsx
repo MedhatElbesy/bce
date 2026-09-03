@@ -35,6 +35,8 @@ export function RequirementBuilderPage({
     selectParent,
     deselectChild,
     reselectChild,
+    selectAC,
+    deselectAC,
   } = useBuilderSelection();
 
   const [selectedTemplate, setSelectedTemplate] = useState<LibraryItemResponse | null>(null);
@@ -68,16 +70,35 @@ export function RequirementBuilderPage({
     }
   };
 
+  const handleSelectAC = (itemId: string, acId: string) => {
+    selectAC(itemId, acId);
+  };
+
+  const handleDeselectAC = (itemId: string, acId: string) => {
+    deselectAC(itemId, acId);
+  };
+
   const payload: BuildRequirementVersionPayload = useMemo(
-    () => ({
-      selections: Array.from(selectionState.selectedNodeIds).map((id) => ({
-        libraryItemId: id,
-      })),
-      templateItemId: selectedTemplate?.id || '',
-      generationRuleItemId: selectedGenerationRule?.id || '',
-      acceptanceCriteriaFormat: format,
-    }),
-    [selectionState.selectedNodeIds, selectedTemplate, selectedGenerationRule, format],
+    () => {
+      // Convert selectedAcceptanceCriteriaIds from Record<string, Set<string>> to Record<string, string[]>
+      const selectedAcceptanceCriteriaIds: Record<string, string[]> = {};
+      for (const [itemId, acIdSet] of Object.entries(selectionState.selectedAcceptanceCriteriaIds)) {
+        if (acIdSet instanceof Set && acIdSet.size > 0) {
+          selectedAcceptanceCriteriaIds[itemId] = Array.from(acIdSet);
+        }
+      }
+
+      return {
+        selections: Array.from(selectionState.selectedNodeIds).map((id) => ({
+          libraryItemId: id,
+        })),
+        templateItemId: selectedTemplate?.id || '',
+        generationRuleItemId: selectedGenerationRule?.id || '',
+        acceptanceCriteriaFormat: format,
+        selectedAcceptanceCriteriaIds: Object.keys(selectedAcceptanceCriteriaIds).length > 0 ? selectedAcceptanceCriteriaIds : undefined,
+      };
+    },
+    [selectionState.selectedNodeIds, selectionState.selectedAcceptanceCriteriaIds, selectedTemplate, selectedGenerationRule, format],
   );
 
   const { preview, isLoading: isPreviewLoading, error: previewError } = useBuilderPreview(
@@ -87,6 +108,7 @@ export function RequirementBuilderPage({
     contextQuery.data?.requirement.title || 'Requirement',
     format,
     !!(selectedTemplate && selectedGenerationRule && selectionState.selectedNodeIds.size > 0),
+    selectionState.selectedAcceptanceCriteriaIds,
   );
 
   const handleSave = async () => {
@@ -168,6 +190,8 @@ export function RequirementBuilderPage({
               onDeselectChild={handleDeselectChild}
               onReselectChild={handleReselectChild}
               selectableTypes={[LibraryItemType.FEATURE, LibraryItemType.FLOW]}
+              onSelectAC={handleSelectAC}
+              onDeselectAC={handleDeselectAC}
             />
 
             {/* Middle: Configuration */}

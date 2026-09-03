@@ -101,13 +101,37 @@ export class RenderingService {
       components.userStory as string,
       context,
     );
+
+    // Build set of all selected AC IDs from all items
+    const allSelectedAcIds = new Set<string>();
+    if (input.selectedAcceptanceCriteriaIds) {
+      for (const acIds of Object.values(input.selectedAcceptanceCriteriaIds)) {
+        if (Array.isArray(acIds)) {
+          acIds.forEach(id => allSelectedAcIds.add(id));
+        }
+      }
+    }
+
     let acceptanceCriteria: AcceptanceCriterionText[] = (
       components.acceptanceCriteria ?? []
-    ).map((ac) => ({
-      given: this.templateEngine.render(ac.given, context),
-      when: this.templateEngine.render(ac.when, context),
-      then: this.templateEngine.render(ac.then, context),
-    }));
+    ).map((ac: any) => {
+      const rendered = {
+        given: this.templateEngine.render(ac.given, context),
+        when: this.templateEngine.render(ac.when, context),
+        then: this.templateEngine.render(ac.then, context),
+      };
+      // Store AC metadata if it exists (for filtering logic)
+      (rendered as any)._acId = ac.id;
+      return rendered;
+    });
+
+    // Filter AC by selected AC IDs if any are selected
+    if (allSelectedAcIds.size > 0) {
+      acceptanceCriteria = acceptanceCriteria.filter(
+        (ac: any) => !ac._acId || allSelectedAcIds.has(ac._acId)
+      );
+    }
+
     acceptanceCriteria.push(...extraCriteria);
 
     // Format transformation: GHERKIN (default) or BULLET_POINTS

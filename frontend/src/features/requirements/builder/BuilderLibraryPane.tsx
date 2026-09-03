@@ -13,6 +13,8 @@ interface BuilderLibraryPaneProps {
   onDeselectChild: (nodeId: string) => void;
   onReselectChild: (nodeId: string, item?: LibraryItemResponse) => void;
   selectableTypes: string[];
+  onSelectAC?: (itemId: string, acId: string) => void;
+  onDeselectAC?: (itemId: string, acId: string) => void;
 }
 
 export function BuilderLibraryPane({
@@ -22,6 +24,8 @@ export function BuilderLibraryPane({
   onDeselectChild,
   onReselectChild,
   selectableTypes,
+  onSelectAC,
+  onDeselectAC,
 }: BuilderLibraryPaneProps) {
   if (libraries.length === 0) {
     return (
@@ -44,6 +48,8 @@ export function BuilderLibraryPane({
               onDeselectChild={onDeselectChild}
               onReselectChild={onReselectChild}
               selectableTypes={selectableTypes}
+              onSelectAC={onSelectAC}
+              onDeselectAC={onDeselectAC}
             />
           ))}
         </div>
@@ -59,6 +65,8 @@ function LibraryView({
   onDeselectChild,
   onReselectChild,
   selectableTypes,
+  onSelectAC,
+  onDeselectAC,
 }: {
   library: LibraryResponse;
   selectionState: BuilderSelectionState;
@@ -66,6 +74,8 @@ function LibraryView({
   onDeselectChild: (nodeId: string) => void;
   onReselectChild: (nodeId: string) => void;
   selectableTypes: string[];
+  onSelectAC?: (itemId: string, acId: string) => void;
+  onDeselectAC?: (itemId: string, acId: string) => void;
 }) {
   const { data: roots = [], isLoading, error } = useLibraryRootItems(library.id);
 
@@ -91,6 +101,9 @@ function LibraryView({
             onDeselectChild={onDeselectChild}
             onReselectChild={onReselectChild}
             selectableTypes={selectableTypes}
+            selectedAcceptanceCriteriaIds={selectionState.selectedAcceptanceCriteriaIds[item.id] || new Set()}
+            onSelectAC={onSelectAC}
+            onDeselectAC={onDeselectAC}
           />
         ))}
       </div>

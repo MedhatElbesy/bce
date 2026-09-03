@@ -15,6 +15,7 @@ export interface RenderInput {
   templateItem: TemplateItem | null;
   generationRuleItem: GenerationRuleItem | null;
   acceptanceCriteriaFormat?: 'GHERKIN' | 'BULLET_POINTS';
+  selectedAcceptanceCriteriaIds?: Record<string, Set<string>>;
 }
 
 export interface TemplateItem {
@@ -22,9 +23,16 @@ export interface TemplateItem {
   components?: TemplateComponents;
 }
 
+export interface TemplateAC {
+  id?: string;
+  given: string;
+  when: string;
+  then: string;
+}
+
 export interface TemplateComponents {
   userStory?: string;
-  acceptanceCriteria?: { given: string; when: string; then: string }[];
+  acceptanceCriteria?: TemplateAC[];
 }
 
 export interface GenerationRuleItem {

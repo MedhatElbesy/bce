@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
@@ -16,12 +17,15 @@ export function CreateRequirementDialog({
   open,
   onOpenChange,
   onCreated,
+  builderPathFor,
 }: {
   projectId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated: (requirement: RequirementResponse) => void;
+  builderPathFor?: (requirementId: string) => string;
 }) {
+  const navigate = useNavigate();
   const createRequirement = useCreateRequirementMutation(projectId);
   const {
     register,
@@ -44,6 +48,9 @@ export function CreateRequirementDialog({
       toast({ title: 'Requirement created' });
       onOpenChange(false);
       onCreated(created);
+      if (builderPathFor) {
+        navigate(builderPathFor(created.id));
+      }
     } catch (err) {
       setError('root', { message: err instanceof ApiError ? err.message : 'Something went wrong. Try again.' });
     }

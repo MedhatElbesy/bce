@@ -26,6 +26,7 @@ import {
   Project,
   ProjectSchema,
   ProjectStatus,
+  ArtifactType,
 } from '../projects/schemas/project.schema';
 import {
   Requirement,
@@ -42,6 +43,21 @@ import {
   ContributionStatus,
 } from '../contributions/schemas/contribution.schema';
 import { OwnerType } from '../common/enums/owner-type.enum';
+import {
+  PROFESSIONAL_DOMAINS,
+  ECOMMERCE_TREE,
+  HEALTHCARE_TREE,
+  EDUCATION_TREE,
+  BANKING_TREE,
+  LOGISTICS_TREE,
+  HOSPITALITY_TREE,
+  HUMAN_RESOURCES_TREE,
+  SAAS_TREE,
+  INSURANCE_TREE,
+  REAL_ESTATE_TREE,
+  TEMPLATES,
+  GENERATION_RULES,
+} from './professional-library-data';
 
 interface SeedContext {
   userModel: mongoose.Model<any>;
@@ -53,6 +69,15 @@ interface SeedContext {
   requirementModel: mongoose.Model<any>;
   requirementVersionModel: mongoose.Model<any>;
   contributionModel: mongoose.Model<any>;
+}
+
+interface TreeNode {
+  name: string;
+  type: LibraryItemType;
+  description?: string;
+  businessValue?: string;
+  acceptanceCriteria?: string[];
+  children?: TreeNode[];
 }
 
 interface CreatedIds {
@@ -221,7 +246,6 @@ async function seedLibraries(
 
   const libraries: { [key: string]: any } = {};
 
-  // System Library
   const systemLibExisting = await ctx.libraryModel.findOne({
     scope: LibraryScope.SYSTEM,
   });
@@ -238,7 +262,6 @@ async function seedLibraries(
     console.log('✓ Created System Library');
   }
 
-  // Company Libraries
   for (const key of Object.keys(companies)) {
     const existing = await ctx.libraryModel.findOne({
       scope: LibraryScope.COMPANY,
@@ -260,7 +283,6 @@ async function seedLibraries(
     console.log(`✓ Created Company Library: ${key}`);
   }
 
-  // Personal Libraries
   for (const email of Object.keys(users)) {
     const existing = await ctx.libraryModel.findOne({
       scope: LibraryScope.PERSONAL,
@@ -283,526 +305,6 @@ async function seedLibraries(
   }
 
   return libraries;
-}
-
-const ECOMMERCE_TREE = [
-  {
-    name: 'Authentication',
-    type: LibraryItemType.FEATURE,
-    children: [
-      {
-        name: 'User Registration',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Email Login',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Social Login',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Two-Factor Authentication',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Password Reset',
-        type: LibraryItemType.FEATURE,
-      },
-    ],
-  },
-  {
-    name: 'Product Catalog',
-    type: LibraryItemType.FEATURE,
-    children: [
-      {
-        name: 'Product Search',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Advanced Filtering',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Category Navigation',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Product Details Page',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Product Reviews',
-        type: LibraryItemType.FEATURE,
-      },
-    ],
-  },
-  {
-    name: 'Shopping Cart',
-    type: LibraryItemType.FEATURE,
-    children: [
-      {
-        name: 'Add to Cart',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Update Quantity',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Remove from Cart',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Cart Persistence',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Wishlist Management',
-        type: LibraryItemType.FEATURE,
-      },
-    ],
-  },
-  {
-    name: 'Checkout',
-    type: LibraryItemType.FEATURE,
-    children: [
-      {
-        name: 'Address Selection',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Shipping Options',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Payment Processing',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Order Review',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Coupon Application',
-        type: LibraryItemType.FEATURE,
-      },
-    ],
-  },
-  {
-    name: 'Order Management',
-    type: LibraryItemType.FEATURE,
-    children: [
-      {
-        name: 'Order Tracking',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Order Cancellation',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Return Requests',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Refund Processing',
-        type: LibraryItemType.FEATURE,
-      },
-    ],
-  },
-  {
-    name: 'Common Flows',
-    type: LibraryItemType.FLOW,
-    children: [
-      {
-        name: 'Customer Registration Flow',
-        type: LibraryItemType.FLOW,
-      },
-      {
-        name: 'Checkout Flow',
-        type: LibraryItemType.FLOW,
-      },
-      {
-        name: 'Payment Failure Recovery Flow',
-        type: LibraryItemType.FLOW,
-      },
-      {
-        name: 'Return & Refund Flow',
-        type: LibraryItemType.FLOW,
-      },
-      {
-        name: 'Customer Support Flow',
-        type: LibraryItemType.FLOW,
-      },
-    ],
-  },
-];
-
-const HEALTHCARE_TREE = [
-  {
-    name: 'Patient Management',
-    type: LibraryItemType.FEATURE,
-    children: [
-      {
-        name: 'Patient Registration',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Medical History',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Appointment Booking',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Prescription Management',
-        type: LibraryItemType.FEATURE,
-      },
-    ],
-  },
-  {
-    name: 'Doctor Management',
-    type: LibraryItemType.FEATURE,
-    children: [
-      {
-        name: 'Doctor Profile',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Availability Scheduling',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Consultation Notes',
-        type: LibraryItemType.FEATURE,
-      },
-    ],
-  },
-  {
-    name: 'Clinic Operations',
-    type: LibraryItemType.FEATURE,
-    children: [
-      {
-        name: 'Queue Management',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Billing Integration',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Inventory (Medicines)',
-        type: LibraryItemType.FEATURE,
-      },
-    ],
-  },
-  {
-    name: 'Healthcare Workflows',
-    type: LibraryItemType.FLOW,
-    children: [
-      {
-        name: 'Appointment Booking Flow',
-        type: LibraryItemType.FLOW,
-      },
-      {
-        name: 'Telemedicine Consultation Flow',
-        type: LibraryItemType.FLOW,
-      },
-      {
-        name: 'Prescription Fulfillment Flow',
-        type: LibraryItemType.FLOW,
-      },
-    ],
-  },
-];
-
-const EDUCATION_TREE = [
-  {
-    name: 'Course Management',
-    type: LibraryItemType.FEATURE,
-    children: [
-      {
-        name: 'Course Creation',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Lesson Organization',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Resource Library',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Course Enrollment',
-        type: LibraryItemType.FEATURE,
-      },
-    ],
-  },
-  {
-    name: 'Student Management',
-    type: LibraryItemType.FEATURE,
-    children: [
-      {
-        name: 'Student Profile',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Progress Tracking',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Assignment Submission',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Grade Management',
-        type: LibraryItemType.FEATURE,
-      },
-    ],
-  },
-  {
-    name: 'Assessment',
-    type: LibraryItemType.FEATURE,
-    children: [
-      {
-        name: 'Quiz Creation',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Quiz Administration',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Automatic Grading',
-        type: LibraryItemType.FEATURE,
-      },
-    ],
-  },
-  {
-    name: 'Educational Flows',
-    type: LibraryItemType.FLOW,
-    children: [
-      {
-        name: 'Course Enrollment Flow',
-        type: LibraryItemType.FLOW,
-      },
-      {
-        name: 'Assignment Completion Flow',
-        type: LibraryItemType.FLOW,
-      },
-      {
-        name: 'Quiz Taking Flow',
-        type: LibraryItemType.FLOW,
-      },
-    ],
-  },
-];
-
-const LOGISTICS_TREE = [
-  {
-    name: 'Delivery Management',
-    type: LibraryItemType.FEATURE,
-    children: [
-      {
-        name: 'Order Pickup',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Route Optimization',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Driver Assignment',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Real-time Tracking',
-        type: LibraryItemType.FEATURE,
-      },
-    ],
-  },
-  {
-    name: 'Warehouse Management',
-    type: LibraryItemType.FEATURE,
-    children: [
-      {
-        name: 'Inventory Tracking',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Stock Management',
-        type: LibraryItemType.FEATURE,
-      },
-      {
-        name: 'Shipment Organization',
-        type: LibraryItemType.FEATURE,
-      },
-    ],
-  },
-  {
-    name: 'Logistics Workflows',
-    type: LibraryItemType.FLOW,
-    children: [
-      {
-        name: 'Order Fulfillment Flow',
-        type: LibraryItemType.FLOW,
-      },
-      {
-        name: 'Delivery Execution Flow',
-        type: LibraryItemType.FLOW,
-      },
-      {
-        name: 'Return Logistics Flow',
-        type: LibraryItemType.FLOW,
-      },
-    ],
-  },
-];
-
-interface TreeNode {
-  name: string;
-  type: LibraryItemType;
-  children?: TreeNode[];
-}
-
-async function seedLibraryItems(
-  ctx: SeedContext,
-  libraries: { [key: string]: any },
-  users: { [key: string]: any },
-): Promise<{ [key: string]: any }> {
-  console.log('\n=== Seeding Library Items ===');
-
-  const libraryItems: { [key: string]: any } = {};
-
-  const trees = [
-    { lib: 'system', domain: 'E-Commerce', tree: ECOMMERCE_TREE },
-    { lib: 'system', domain: 'Healthcare', tree: HEALTHCARE_TREE },
-    { lib: 'system', domain: 'Education', tree: EDUCATION_TREE },
-    { lib: 'system', domain: 'Logistics', tree: LOGISTICS_TREE },
-  ];
-
-  const createdBy = users['admin@example.com']._id;
-
-  for (const { lib, domain, tree } of trees) {
-    console.log(`Creating tree for: ${domain}`);
-    await createTreeBranch(
-      ctx,
-      libraries[lib],
-      tree,
-      createdBy,
-      null,
-      domain,
-      libraryItems,
-    );
-  }
-
-  // Add Templates and GenerationRules to system library
-  console.log('Creating Templates...');
-  const templates = [
-    {
-      name: 'User Story Template',
-      type: LibraryItemType.TEMPLATE,
-      components: {
-        sections: ['Title', 'Description', 'Acceptance Criteria'],
-      },
-      variables: { user: 'string', action: 'string', outcome: 'string' },
-    },
-    {
-      name: 'Feature Specification Template',
-      type: LibraryItemType.TEMPLATE,
-      components: {
-        sections: ['Overview', 'Requirements', 'Acceptance Criteria', 'Notes'],
-      },
-      variables: { feature: 'string', scope: 'string' },
-    },
-    {
-      name: 'Flow Scenario Template',
-      type: LibraryItemType.TEMPLATE,
-      components: {
-        sections: ['Precondition', 'Steps', 'Expected Result'],
-      },
-      variables: { actor: 'string', context: 'string' },
-    },
-  ];
-
-  for (const tmpl of templates) {
-    const key = `template-${tmpl.name}`;
-    const existing = await ctx.libraryItemModel.findOne({
-      libraryId: libraries['system']._id,
-      name: tmpl.name,
-      type: tmpl.type,
-    });
-    if (existing) {
-      libraryItems[key] = existing;
-      console.log(`✓ Template exists: ${tmpl.name}`);
-      continue;
-    }
-
-    const item = await ctx.libraryItemModel.create({
-      libraryId: libraries['system']._id,
-      type: tmpl.type,
-      name: tmpl.name,
-      description: `Standard ${tmpl.name} for requirement generation`,
-      components: tmpl.components,
-      variables: tmpl.variables,
-      status: LibraryItemStatus.PUBLISHED,
-      version: 1,
-      createdBy,
-      updatedBy: createdBy,
-    });
-    libraryItems[key] = item;
-    console.log(`✓ Created Template: ${tmpl.name}`);
-  }
-
-  // Add GenerationRules
-  console.log('Creating GenerationRules...');
-  const rules = [
-    {
-      name: 'Feature to User Story Rule',
-      condition: { itemType: 'Feature' },
-      action: { generateTemplate: 'User Story Template', fields: [] },
-    },
-    {
-      name: 'Flow to Scenario Rule',
-      condition: { itemType: 'Flow' },
-      action: { generateTemplate: 'Flow Scenario Template', fields: [] },
-    },
-  ];
-
-  for (const rule of rules) {
-    const key = `rule-${rule.name}`;
-    const existing = await ctx.libraryItemModel.findOne({
-      libraryId: libraries['system']._id,
-      name: rule.name,
-      type: LibraryItemType.GENERATION_RULE,
-    });
-    if (existing) {
-      libraryItems[key] = existing;
-      console.log(`✓ Rule exists: ${rule.name}`);
-      continue;
-    }
-
-    const item = await ctx.libraryItemModel.create({
-      libraryId: libraries['system']._id,
-      type: LibraryItemType.GENERATION_RULE,
-      name: rule.name,
-      condition: rule.condition,
-      action: rule.action,
-      status: LibraryItemStatus.PUBLISHED,
-      version: 1,
-      priority: 1,
-      createdBy,
-      updatedBy: createdBy,
-    });
-    libraryItems[key] = item;
-    console.log(`✓ Created Rule: ${rule.name}`);
-  }
-
-  return libraryItems;
 }
 
 async function createTreeBranch(
@@ -832,7 +334,9 @@ async function createTreeBranch(
         libraryId: library._id,
         type: node.type,
         name: node.name,
-        description: `${node.name} for ${domain} domain`,
+        description: node.description || `${node.name} for ${domain} domain`,
+        businessValue: node.businessValue,
+        acceptanceCriteria: node.acceptanceCriteria,
         parentId,
         status: LibraryItemStatus.PUBLISHED,
         version: 1,
@@ -856,6 +360,95 @@ async function createTreeBranch(
       );
     }
   }
+}
+
+async function seedProfessionalLibrary(
+  ctx: SeedContext,
+  libraries: { [key: string]: any },
+  users: { [key: string]: any },
+): Promise<{ [key: string]: any }> {
+  console.log('\n=== Seeding Professional System Library (Module 70.5) ===');
+
+  const createdBy = users['admin@example.com']._id;
+  const libraryItems: { [key: string]: any } = {};
+
+  const systemLib = libraries['system'];
+
+  console.log('Clearing existing system library items for clean replacement...');
+  await ctx.libraryItemModel.deleteMany({ libraryId: systemLib._id });
+  console.log('✓ System library cleared');
+
+  const domainTreeMap: { [key: string]: TreeNode[] } = {
+    [PROFESSIONAL_DOMAINS.ECOMMERCE]: ECOMMERCE_TREE as TreeNode[],
+    [PROFESSIONAL_DOMAINS.HEALTHCARE]: HEALTHCARE_TREE as TreeNode[],
+    [PROFESSIONAL_DOMAINS.EDUCATION]: EDUCATION_TREE as TreeNode[],
+    [PROFESSIONAL_DOMAINS.BANKING]: BANKING_TREE as TreeNode[],
+    [PROFESSIONAL_DOMAINS.LOGISTICS]: LOGISTICS_TREE as TreeNode[],
+    [PROFESSIONAL_DOMAINS.HOSPITALITY]: HOSPITALITY_TREE as TreeNode[],
+    [PROFESSIONAL_DOMAINS.HUMAN_RESOURCES]: HUMAN_RESOURCES_TREE as TreeNode[],
+    [PROFESSIONAL_DOMAINS.SAAS]: SAAS_TREE as TreeNode[],
+    [PROFESSIONAL_DOMAINS.INSURANCE]: INSURANCE_TREE as TreeNode[],
+    [PROFESSIONAL_DOMAINS.REAL_ESTATE]: REAL_ESTATE_TREE as TreeNode[],
+  };
+
+  console.log('\nSeeding domain hierarchies...');
+  for (const [domain, trees] of Object.entries(domainTreeMap)) {
+    console.log(`  → ${domain}`);
+    await createTreeBranch(ctx, systemLib, trees, createdBy, null, domain, libraryItems);
+  }
+  console.log('✓ Domain hierarchies created');
+
+  console.log('\nSeeding templates...');
+  for (let i = 0; i < TEMPLATES.length; i++) {
+    const tmpl = TEMPLATES[i];
+    const item = await ctx.libraryItemModel.create({
+      libraryId: systemLib._id,
+      type: LibraryItemType.TEMPLATE,
+      name: tmpl.name,
+      description: tmpl.description,
+      components: tmpl.components,
+      status: LibraryItemStatus.PUBLISHED,
+      version: 1,
+      displayOrder: i,
+      createdBy,
+      updatedBy: createdBy,
+    });
+    libraryItems[`template-${tmpl.name}`] = item;
+  }
+  console.log(`✓ ${TEMPLATES.length} templates created`);
+
+  console.log('\nSeeding generation rules...');
+  for (let i = 0; i < GENERATION_RULES.length; i++) {
+    const rule = GENERATION_RULES[i];
+    const item = await ctx.libraryItemModel.create({
+      libraryId: systemLib._id,
+      type: LibraryItemType.GENERATION_RULE,
+      name: rule.name,
+      description: rule.description,
+      condition: rule.condition,
+      action: rule.action,
+      status: LibraryItemStatus.PUBLISHED,
+      version: 1,
+      displayOrder: i,
+      priority: 1,
+      createdBy,
+      updatedBy: createdBy,
+    });
+    libraryItems[`rule-${rule.name}`] = item;
+  }
+  console.log(`✓ ${GENERATION_RULES.length} generation rules created`);
+
+  return libraryItems;
+}
+
+async function seedLibraryItems(
+  ctx: SeedContext,
+  libraries: { [key: string]: any },
+  users: { [key: string]: any },
+): Promise<{ [key: string]: any }> {
+  console.log('\n=== Seeding Legacy Library Items ===');
+  console.log('✓ Professional library items will be seeded separately');
+  return {};
 }
 
 async function seedProjects(
@@ -898,6 +491,7 @@ async function seedProjects(
       ownerUserId: users[proj.owner]._id,
       name: proj.name,
       status: proj.status,
+      artifactType: ArtifactType.USER_STORY,
       businessProblem: `Strategic initiative for ${proj.name}`,
       objective: `Complete implementation of ${proj.name}`,
       targetUsers: 'End users and administrators',
@@ -937,6 +531,7 @@ async function seedProjects(
       businessId: businesses[proj.business]._id,
       name: proj.name,
       status: ProjectStatus.ACTIVE,
+      artifactType: ArtifactType.USER_STORY,
       businessProblem: `Strategic initiative for ${proj.name}`,
       objective: `Complete implementation of ${proj.name}`,
       createdBy: users['alice@example.com']._id,
@@ -956,7 +551,6 @@ async function seedContributionTestData(
 ): Promise<void> {
   console.log('\n=== Seeding Contribution Test Data ===');
 
-  // Create items in personal/company libraries for contribution testing
   const createdBy = users['alice@example.com']._id;
 
   const contributionTestItems = [
@@ -1035,10 +629,10 @@ async function main() {
     const businesses = await seedBusinesses(ctx, companies);
     const libraries = await seedLibraries(ctx, companies, users);
     const libraryItems = await seedLibraryItems(ctx, libraries, users);
+    const professionalItems = await seedProfessionalLibrary(ctx, libraries, users);
     const projects = await seedProjects(ctx, users, companies, businesses);
     await seedContributionTestData(ctx, libraries, libraryItems, users);
 
-    // Report statistics
     console.log('\n╔════════════════════════════════════╗');
     console.log('║        Seed Summary                 ║');
     console.log('╚════════════════════════════════════╝');

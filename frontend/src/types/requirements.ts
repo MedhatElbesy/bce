@@ -10,6 +10,7 @@
 // any status-change control beyond the existing archive() action, and must
 // not imply in_progress/completed are reachable through this UI.
 export type RequirementStatus = 'draft' | 'in_progress' | 'completed' | 'archived';
+export type AcceptanceCriteriaFormat = 'GHERKIN' | 'BULLET_POINTS';
 
 export interface RequirementResponse {
   id: string;
@@ -48,6 +49,7 @@ export interface RequirementVersionResponse {
   renderedOutput: RenderedOutput;
   templateSnapshot: unknown;
   generationSnapshot: unknown;
+  acceptanceCriteriaFormat?: AcceptanceCriteriaFormat;
   createdBy: string;
   createdAt: string;
 }

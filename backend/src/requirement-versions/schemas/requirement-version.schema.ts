@@ -5,6 +5,11 @@ import { Requirement } from '../../requirements/schemas/requirement.schema';
 
 export type RequirementVersionDocument = HydratedDocument<RequirementVersion>;
 
+export enum AcceptanceCriteriaFormat {
+  GHERKIN = 'GHERKIN',
+  BULLET_POINTS = 'BULLET_POINTS',
+}
+
 /**
  * One selected Library node's content/version, captured at selection time —
  * this sub-document, repeated in `selectionsSnapshot`, IS the Library
@@ -149,6 +154,13 @@ export class RequirementVersion {
 
   @Prop({ type: GenerationSnapshotSchema, required: true })
   generationSnapshot: GenerationSnapshot;
+
+  @Prop({
+    type: String,
+    enum: AcceptanceCriteriaFormat,
+    default: AcceptanceCriteriaFormat.GHERKIN,
+  })
+  acceptanceCriteriaFormat?: AcceptanceCriteriaFormat;
 
   @Prop({
     type: mongoose.Schema.Types.ObjectId,

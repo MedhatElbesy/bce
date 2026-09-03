@@ -17,6 +17,9 @@ export function BusinessRequirementsPage() {
       detailsPathFor={(requirementId) =>
         `/w/company/${companyId}/business/${businessId}/projects/${projectId}/requirements/${requirementId}`
       }
+      builderPathFor={(requirementId) =>
+        `/w/company/${companyId}/business/${businessId}/projects/${projectId}/requirements/${requirementId}/builder`
+      }
     />
   );
 }

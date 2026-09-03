@@ -41,7 +41,11 @@ export class BusinessAccessGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<BusinessScopedRequest>();
     const businessId = request.params.businessId;
 
-    if (!businessId || !Types.ObjectId.isValid(businessId)) {
+    if (
+      !businessId ||
+      typeof businessId !== 'string' ||
+      !Types.ObjectId.isValid(businessId)
+    ) {
       throw new BadRequestException('Invalid business id.');
     }
 

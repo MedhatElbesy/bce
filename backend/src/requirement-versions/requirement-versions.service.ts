@@ -4,6 +4,7 @@ import { Model, Types } from 'mongoose';
 import {
   RequirementVersion,
   RequirementVersionDocument,
+  AcceptanceCriteriaFormat,
 } from './schemas/requirement-version.schema';
 
 const MAX_VERSION_NUMBER_RETRIES = 5;
@@ -17,6 +18,7 @@ export interface CreateRequirementVersionInput {
   renderedOutput: unknown;
   templateSnapshot: unknown;
   generationSnapshot: unknown;
+  acceptanceCriteriaFormat?: AcceptanceCriteriaFormat;
 }
 
 /**
@@ -60,6 +62,7 @@ export class RequirementVersionsService {
           renderedOutput: input.renderedOutput,
           templateSnapshot: input.templateSnapshot,
           generationSnapshot: input.generationSnapshot,
+          acceptanceCriteriaFormat: input.acceptanceCriteriaFormat,
           createdBy: input.createdBy,
         });
       } catch (error) {

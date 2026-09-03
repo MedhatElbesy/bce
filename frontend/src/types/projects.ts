@@ -2,6 +2,7 @@
 
 export type OwnerType = 'individual' | 'company';
 export type ProjectStatus = 'draft' | 'active' | 'archived';
+export type ArtifactType = 'USER_STORY';
 
 export interface ProjectResponse {
   id: string;
@@ -11,6 +12,7 @@ export interface ProjectResponse {
   businessId?: string;
   name: string;
   status: ProjectStatus;
+  artifactType: ArtifactType;
   // Project Brief — optional on the backend schema (business_analysis_platform_agreed_scope.md
   // §8.1), never guaranteed present on a given Project.
   businessProblem?: string;

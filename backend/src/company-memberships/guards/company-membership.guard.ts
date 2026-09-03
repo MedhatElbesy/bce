@@ -49,7 +49,11 @@ export class CompanyMembershipGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<CompanyScopedRequest>();
     const companyId = request.params.companyId;
 
-    if (!companyId || !Types.ObjectId.isValid(companyId)) {
+    if (
+      !companyId ||
+      typeof companyId !== 'string' ||
+      !Types.ObjectId.isValid(companyId)
+    ) {
       throw new BadRequestException('Invalid company id.');
     }
 

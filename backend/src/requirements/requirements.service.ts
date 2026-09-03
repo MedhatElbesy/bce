@@ -122,6 +122,7 @@ export class RequirementsService {
       renderedOutput: dto.renderedOutput,
       templateSnapshot: dto.templateSnapshot,
       generationSnapshot: dto.generationSnapshot,
+      acceptanceCriteriaFormat: dto.acceptanceCriteriaFormat,
     });
 
     requirement.currentVersionId = version._id;
@@ -257,6 +258,7 @@ export class RequirementsService {
       renderedOutput: version.renderedOutput,
       templateSnapshot: version.templateSnapshot,
       generationSnapshot: version.generationSnapshot,
+      acceptanceCriteriaFormat: version.acceptanceCriteriaFormat || 'GHERKIN',
       createdBy: version.createdBy.toString(),
       createdAt: (version as unknown as { createdAt: Date }).createdAt,
     };

@@ -222,6 +222,7 @@ describe('RequirementsService', () => {
         },
         templateSnapshot: {},
         generationSnapshot: {},
+        acceptanceCriteriaFormat: 'GHERKIN',
         createdBy: new Types.ObjectId(),
         createdAt: new Date(),
       });
@@ -254,6 +255,8 @@ describe('RequirementsService', () => {
       expect(requirement.save).toHaveBeenCalled();
       // Snapshot passed through verbatim — never re-fetched from a live source.
       expect(result.selectionsSnapshot).toBe(selectionsSnapshot);
+      // acceptanceCriteriaFormat mapped to response.
+      expect(result.acceptanceCriteriaFormat).toBe('GHERKIN');
     });
 
     it('findVersion throws NotFoundException when the version number does not exist', async () => {

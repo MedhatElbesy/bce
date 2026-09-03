@@ -21,6 +21,7 @@ import {
 } from './engines/generation-rule-engine';
 import { RenderInput } from './interfaces/render-input.interface';
 import { RenderResult } from './interfaces/render-result.interface';
+import { AcceptanceCriteriaFormat } from '../requirement-versions/schemas/requirement-version.schema';
 
 interface TemplateComponents {
   userStory?: string;
@@ -100,7 +101,7 @@ export class RenderingService {
       components.userStory as string,
       context,
     );
-    const acceptanceCriteria: AcceptanceCriterionText[] = (
+    let acceptanceCriteria: AcceptanceCriterionText[] = (
       components.acceptanceCriteria ?? []
     ).map((ac) => ({
       given: this.templateEngine.render(ac.given, context),
@@ -108,6 +109,14 @@ export class RenderingService {
       then: this.templateEngine.render(ac.then, context),
     }));
     acceptanceCriteria.push(...extraCriteria);
+
+    // Format transformation: GHERKIN (default) or BULLET_POINTS
+    const format = input.acceptanceCriteriaFormat ?? AcceptanceCriteriaFormat.GHERKIN;
+    if (format === AcceptanceCriteriaFormat.BULLET_POINTS) {
+      acceptanceCriteria = acceptanceCriteria.map((ac) =>
+        this.transformToBulletPoints(ac),
+      );
+    }
 
     return {
       renderedOutput: {
@@ -126,6 +135,19 @@ export class RenderingService {
         condition: ruleItem.condition,
         action: ruleItem.action,
       },
+    };
+  }
+
+  private transformToBulletPoints(ac: AcceptanceCriterionText): AcceptanceCriterionText {
+    const bullets: string[] = [];
+    if (ac.given) bullets.push(ac.given);
+    if (ac.when) bullets.push(ac.when);
+    if (ac.then) bullets.push(ac.then);
+    const bulletText = bullets.join('\n');
+    return {
+      given: bulletText,
+      when: '',
+      then: '',
     };
   }
 

@@ -198,12 +198,16 @@ export class BusinessMembershipsService {
   }
 
   private toResponse(
-    membership: BusinessMembershipDocument,
+    membership: BusinessMembershipDocument | any,
   ): BusinessMembershipResponse {
+    const userIdString =
+      typeof membership.userId._id !== 'undefined'
+        ? membership.userId._id.toString()
+        : (membership.userId as Types.ObjectId).toString();
     return {
       id: membership._id.toString(),
       businessId: membership.businessId.toString(),
-      userId: membership.userId.toString(),
+      userId: userIdString,
       role: membership.role,
       status: membership.status,
       grantedBy: membership.grantedBy.toString(),

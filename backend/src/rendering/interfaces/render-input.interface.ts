@@ -14,5 +14,7 @@ export interface RenderInput {
   customContent?: Record<string, unknown>;
   templateItemId: string;
   generationRuleItemId: string;
+  acceptanceCriteriaFormat?: 'GHERKIN' | 'BULLET_POINTS';
+  selectedAcceptanceCriteriaIds?: Record<string, string[]>;
   userId: string;
 }

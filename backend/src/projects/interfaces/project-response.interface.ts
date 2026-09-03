@@ -1,5 +1,5 @@
 import { OwnerType } from '../../common/enums/owner-type.enum';
-import { ProjectStatus } from '../schemas/project.schema';
+import { ProjectStatus, ArtifactType } from '../schemas/project.schema';
 
 export interface ProjectResponse {
   id: string;
@@ -9,6 +9,7 @@ export interface ProjectResponse {
   businessId?: string;
   name: string;
   status: ProjectStatus;
+  artifactType: ArtifactType;
   businessProblem?: string;
   objective?: string;
   targetUsers?: string;

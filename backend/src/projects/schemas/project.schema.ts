@@ -13,6 +13,10 @@ export enum ProjectStatus {
   ARCHIVED = 'archived',
 }
 
+export enum ArtifactType {
+  USER_STORY = 'USER_STORY',
+}
+
 /**
  * Two ownership modes (Module 38 §projects, V4 ADR-002/ADR-004 [V4]):
  *
@@ -98,6 +102,15 @@ export class Project {
 
   @Prop({ trim: true })
   additionalNotes?: string;
+
+  @Prop({
+    type: String,
+    enum: ArtifactType,
+    default: ArtifactType.USER_STORY,
+    required: true,
+    immutable: true,
+  })
+  artifactType: ArtifactType;
 
   @Prop({
     type: mongoose.Schema.Types.ObjectId,

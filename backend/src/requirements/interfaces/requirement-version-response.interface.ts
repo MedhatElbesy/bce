@@ -7,6 +7,7 @@ export interface RequirementVersionResponse {
   renderedOutput: unknown;
   templateSnapshot: unknown;
   generationSnapshot: unknown;
+  acceptanceCriteriaFormat: string;
   createdBy: string;
   createdAt: Date;
 }

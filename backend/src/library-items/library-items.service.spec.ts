@@ -428,7 +428,9 @@ describe('LibraryItemsService', () => {
         userId,
         otherId.toString(),
       );
-      expect(item.parentId.toString()).toBe(otherId.toString());
+      expect((item.parentId as unknown as Types.ObjectId).toString()).toBe(
+        otherId.toString(),
+      );
     });
   });
 

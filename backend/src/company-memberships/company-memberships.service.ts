@@ -249,12 +249,16 @@ export class CompanyMembershipsService {
   }
 
   private toResponse(
-    membership: CompanyMembershipDocument,
+    membership: CompanyMembershipDocument | any,
   ): CompanyMembershipResponse {
+    const userIdString =
+      typeof membership.userId._id !== 'undefined'
+        ? membership.userId._id.toString()
+        : (membership.userId as Types.ObjectId).toString();
     return {
       id: membership._id.toString(),
       companyId: membership.companyId.toString(),
-      userId: membership.userId.toString(),
+      userId: userIdString,
       role: membership.role,
       status: membership.status,
       joinedAt: membership.joinedAt,

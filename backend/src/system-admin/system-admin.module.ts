@@ -16,6 +16,6 @@ import { UsersModule } from '../users/users.module';
   imports: [AuthModule, UsersModule],
   controllers: [SystemAdminController],
   providers: [SystemAdminGuard],
-  exports: [SystemAdminGuard],
+  exports: [SystemAdminGuard, UsersModule],
 })
 export class SystemAdminModule {}

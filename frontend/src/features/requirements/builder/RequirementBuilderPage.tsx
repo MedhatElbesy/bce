@@ -1,8 +1,7 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Wand2, X } from 'lucide-react';
+import { ArrowLeft, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { LoadingState } from '@/components/states/LoadingState';
 import { ForbiddenState, NotFoundState, NetworkErrorState } from '@/components/states/StatusStates';
@@ -10,27 +9,14 @@ import { toast } from '@/components/ui/use-toast';
 import { ApiError } from '@/types/api';
 import { useBuilderContextQuery, useSaveBuilderSelectionsMutation } from '../builder-queries';
 import { LibraryItemType } from '@/types/library-items';
+import type { AcceptanceCriteriaFormat } from '@/types/requirements';
 import type { BuildRequirementVersionPayload } from '@/api/requirement-builder';
-import { libraryItemsApi } from '@/api/library-items';
-
-interface SelectedLibraryItem {
-  id: string;
-  libraryId: string;
-  name: string;
-  type: string;
-}
-
-interface SelectedTemplate {
-  id: string;
-  name: string;
-  version: number;
-}
-
-interface SelectedGenerationRule {
-  id: string;
-  name: string;
-  version: number;
-}
+import type { LibraryItemResponse } from '@/types/library-items';
+import { BuilderLibraryPane } from './BuilderLibraryPane';
+import { BuilderItemSelector } from './BuilderItemSelector';
+import { useBuilderSelection } from './useBuilderSelection';
+import { useBuilderPreview } from './useBuilderPreview';
+import { BuilderFormatSelector } from './BuilderFormatSelector';
 
 export function RequirementBuilderPage({
   projectId,
@@ -44,159 +30,90 @@ export function RequirementBuilderPage({
   const contextQuery = useBuilderContextQuery(projectId, requirementId);
   const saveSelectionsMutation = useSaveBuilderSelectionsMutation(projectId, requirementId);
 
-  const [selectedItems, setSelectedItems] = useState<SelectedLibraryItem[]>([]);
-  const [selectedTemplate, setSelectedTemplate] = useState<SelectedTemplate | null>(null);
-  const [selectedGenerationRule, setSelectedGenerationRule] = useState<SelectedGenerationRule | null>(null);
-  const [preview, setPreview] = useState<any>(null);
+  const {
+    state: selectionState,
+    selectParent,
+    deselectChild,
+    reselectChild,
+  } = useBuilderSelection();
+
+  const [selectedTemplate, setSelectedTemplate] = useState<LibraryItemResponse | null>(null);
+  const [selectedGenerationRule, setSelectedGenerationRule] = useState<LibraryItemResponse | null>(null);
+  const [format, setFormat] = useState<AcceptanceCriteriaFormat>('GHERKIN');
   const [createdVersion, setCreatedVersion] = useState<any>(null);
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [libraryItems, setLibraryItems] = useState<Map<string, any[]>>(new Map());
-  const [itemsLoading, setItemsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [selectedItems, setSelectedItems] = useState<LibraryItemResponse[]>([]);
 
-  // Load library items after context loads
-  useEffect(() => {
-    if (!contextQuery.data || itemsLoading || libraryItems.size > 0) return;
+  const handleSelectParent = (itemId: string, item: LibraryItemResponse) => {
+    selectParent(itemId, []);
+    setSelectedItems((prev) => {
+      const filtered = prev.filter((i) => i.id !== itemId);
+      return [...filtered, item];
+    });
+  };
 
-    const loadItems = async () => {
-      setItemsLoading(true);
-      const items = new Map<string, any[]>();
-      try {
-        for (const library of contextQuery.data.accessibleLibraries) {
-          const roots = await libraryItemsApi.listRoots(library.id);
-          const allItems = await flattenItems(roots, library.id);
-          items.set(library.id, allItems);
-        }
-        setLibraryItems(items);
-      } catch {
-        // Silently fail - items will be empty
-      } finally {
-        setItemsLoading(false);
-      }
-    };
+  const handleDeselectChild = (itemId: string) => {
+    deselectChild(itemId);
+    setSelectedItems((prev) => prev.filter((i) => i.id !== itemId));
+  };
 
-    loadItems();
-  }, [contextQuery.data, itemsLoading, libraryItems.size]);
-
-  const selectableItems = useMemo(() => {
-    if (!contextQuery.data) return [];
-    const items: Array<{ id: string; libraryId: string; name: string; libraryName: string; type: string }> = [];
-    for (const library of contextQuery.data.accessibleLibraries) {
-      const libItems = libraryItems.get(library.id) || [];
-      items.push(
-        ...libItems.map((item) => ({
-          id: item.id,
-          libraryId: library.id,
-          name: item.name,
-          libraryName: library.name,
-          type: item.type,
-        })),
-      );
-    }
-    return items.filter((i) => i.type === LibraryItemType.FEATURE || i.type === LibraryItemType.FLOW) ;
-  }, [contextQuery.data, libraryItems]);
-
-  const templateItems = useMemo(() => {
-    if (!contextQuery.data) return [];
-    const items: Array<{ id: string; name: string; libraryName: string }> = [];
-    for (const library of contextQuery.data.accessibleLibraries) {
-      const libItems = libraryItems.get(library.id) || [];
-      items.push(
-        ...libItems
-          .filter((i) => i.type === LibraryItemType.TEMPLATE)
-          .map((item) => ({
-            id: item.id,
-            name: item.name,
-            libraryName: library.name,
-          })),
-      );
-    }
-    return items;
-  }, [contextQuery.data, libraryItems]);
-
-  const generationRuleItems = useMemo(() => {
-    if (!contextQuery.data) return [];
-    const items: Array<{ id: string; name: string; libraryName: string }> = [];
-    for (const library of contextQuery.data.accessibleLibraries) {
-      const libItems = libraryItems.get(library.id) || [];
-      items.push(
-        ...libItems
-          .filter((i) => i.type === LibraryItemType.GENERATION_RULE)
-          .map((item) => ({
-            id: item.id,
-            name: item.name,
-            libraryName: library.name,
-          })),
-      );
-    }
-    return items;
-  }, [contextQuery.data, libraryItems]);
-
-  const handleSelectItem = (item: any) => {
-    if (selectedItems.some((s) => s.id === item.id)) {
-      setSelectedItems(selectedItems.filter((s) => s.id !== item.id));
-    } else {
-      setSelectedItems([
-        ...selectedItems,
-        { id: item.id, libraryId: item.libraryId, name: item.name, type: item.type },
-      ]);
+  const handleReselectChild = (itemId: string, item?: LibraryItemResponse) => {
+    reselectChild(itemId);
+    if (item) {
+      setSelectedItems((prev) => {
+        const exists = prev.some((i) => i.id === itemId);
+        if (exists) return prev;
+        return [...prev, item];
+      });
     }
   };
 
-  const handleRemoveSelectedItem = (id: string) => {
-    setSelectedItems(selectedItems.filter((s) => s.id !== id));
-  };
+  const payload: BuildRequirementVersionPayload = useMemo(
+    () => ({
+      selections: Array.from(selectionState.selectedNodeIds).map((id) => ({
+        libraryItemId: id,
+      })),
+      templateItemId: selectedTemplate?.id || '',
+      generationRuleItemId: selectedGenerationRule?.id || '',
+      acceptanceCriteriaFormat: format,
+    }),
+    [selectionState.selectedNodeIds, selectedTemplate, selectedGenerationRule, format],
+  );
 
-  const handleSelectTemplate = (template: any) => {
-    if (selectedTemplate?.id === template.id) {
-      setSelectedTemplate(null);
-    } else {
-      setSelectedTemplate({ id: template.id, name: template.name, version: 1 });
-    }
-  };
+  const { preview, isLoading: isPreviewLoading, error: previewError } = useBuilderPreview(
+    selectedItems,
+    selectedTemplate,
+    selectedGenerationRule,
+    contextQuery.data?.requirement.title || 'Requirement',
+    format,
+    !!(selectedTemplate && selectedGenerationRule && selectionState.selectedNodeIds.size > 0),
+  );
 
-  const handleSelectGenerationRule = (rule: any) => {
-    if (selectedGenerationRule?.id === rule.id) {
-      setSelectedGenerationRule(null);
-    } else {
-      setSelectedGenerationRule({ id: rule.id, name: rule.name, version: 1 });
-    }
-  };
-
-  const canGenerate = selectedItems.length > 0 && selectedTemplate && selectedGenerationRule;
-
-  const handleGenerate = async () => {
-    if (!canGenerate) {
+  const handleSave = async () => {
+    if (!selectedTemplate || !selectedGenerationRule || selectionState.selectedNodeIds.size === 0) {
       toast({
         title: 'Missing selections',
-        description: 'Please select at least one item, a template, and a generation rule.',
+        description: 'Please select library items, template, and generation rule.',
         variant: 'destructive',
       });
       return;
     }
 
-    setIsGenerating(true);
+    setIsSaving(true);
     try {
-      const payload: BuildRequirementVersionPayload = {
-        selections: selectedItems.map((s) => ({ libraryItemId: s.id })),
-        templateItemId: selectedTemplate.id,
-        generationRuleItemId: selectedGenerationRule.id,
-      };
-
       const version = await saveSelectionsMutation.mutateAsync(payload);
-      setPreview(version.renderedOutput);
       setCreatedVersion(version);
     } catch (err) {
       toast({
-        title: 'Error generating version',
+        title: 'Error saving requirement',
         description: err instanceof ApiError ? err.message : 'Something went wrong.',
         variant: 'destructive',
       });
     } finally {
-      setIsGenerating(false);
+      setIsSaving(false);
     }
   };
 
-  // Loading states
   if (contextQuery.isLoading) return <LoadingState rows={5} />;
 
   if (contextQuery.error) {
@@ -209,21 +126,19 @@ export function RequirementBuilderPage({
   const context = contextQuery.data;
   if (!context) return <NotFoundState />;
 
-  if (itemsLoading) return <LoadingState rows={5} />;
-
-  const { requirement } = context;
+  const { requirement, accessibleLibraries } = context;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 h-full">
       <Button asChild variant="ghost" size="sm" className="w-fit">
         <Link to={backTo}>
           <ArrowLeft className="mr-1 h-4 w-4" />
-          Back to requirement
+          Back to requirements
         </Link>
       </Button>
 
       {createdVersion ? (
-        <VersionCreatedSuccess version={createdVersion} backTo={backTo} />
+        <VersionCreatedSuccess version={createdVersion} backTo={backTo} format={format} />
       ) : (
         <>
           <div className="flex items-center justify-between gap-4">
@@ -231,208 +146,155 @@ export function RequirementBuilderPage({
               <h1 className="text-lg font-semibold">Requirement Builder</h1>
               <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">{requirement.title}</p>
             </div>
+            <Button
+              onClick={handleSave}
+              disabled={!selectedTemplate || !selectedGenerationRule || selectionState.selectedNodeIds.size === 0 || isSaving}
+              className="shrink-0"
+            >
+              <Save className="mr-2 h-4 w-4" />
+              {isSaving ? 'Saving...' : 'Save'}
+            </Button>
           </div>
 
           <Separator />
 
-          <div className="grid gap-6 lg:grid-cols-3">
-            <div className="lg:col-span-2 space-y-6">
-              {/* Selectable Items Section */}
-              <div>
-                <h2 className="mb-3 font-medium">1. Select Items</h2>
-                <p className="mb-3 text-sm text-[var(--color-muted-foreground)]">
-                  Select Feature and Flow items to include in your requirement.
-                </p>
-                <div className="space-y-2 max-h-64 overflow-y-auto border rounded p-3">
-                  {selectableItems.length === 0 ? (
-                    <p className="text-sm text-[var(--color-muted-foreground)]">No items available</p>
-                  ) : (
-                    selectableItems.map((item) => (
-                      <div
-                        key={item.id}
-                        className="flex items-center gap-2 p-2 rounded cursor-pointer hover:bg-[var(--color-accent)] transition-colors"
-                        onClick={() => handleSelectItem(item)}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={selectedItems.some((s) => s.id === item.id)}
-                          onChange={() => {}}
-                          className="cursor-pointer"
-                        />
-                        <div className="flex-1">
-                          <p className="text-sm font-medium">{item.name}</p>
-                          <p className="text-xs text-[var(--color-muted-foreground)]">{item.libraryName}</p>
-                        </div>
-                        <Badge variant="outline" className="text-xs">
-                          {item.type}
-                        </Badge>
-                      </div>
-                    ))
-                  )}
+          {/* 3-Pane Layout */}
+          <div className="grid gap-4 flex-1 min-h-0 grid-cols-3">
+            {/* Left: Library Tree */}
+            <BuilderLibraryPane
+              libraries={accessibleLibraries}
+              selectionState={selectionState}
+              onSelectParent={handleSelectParent}
+              onDeselectChild={handleDeselectChild}
+              onReselectChild={handleReselectChild}
+              selectableTypes={[LibraryItemType.FEATURE, LibraryItemType.FLOW]}
+            />
+
+            {/* Middle: Configuration */}
+            <div className="flex flex-col gap-4">
+              {/* Templates */}
+              <div className="flex flex-col h-1/4 bg-[var(--color-card)] rounded-lg border border-[var(--color-border)] overflow-hidden">
+                <div className="p-3 border-b border-[var(--color-border)]">
+                  <h3 className="font-medium text-sm">Template</h3>
+                </div>
+                <div className="flex-1 overflow-y-auto p-3">
+                  <BuilderItemSelector
+                    libraries={accessibleLibraries}
+                    itemType={LibraryItemType.TEMPLATE}
+                    selected={selectedTemplate}
+                    onSelect={setSelectedTemplate}
+                  />
                 </div>
               </div>
 
-              {/* Template Selection */}
-              <div>
-                <h2 className="mb-3 font-medium">2. Choose Template</h2>
-                <p className="mb-3 text-sm text-[var(--color-muted-foreground)]">
-                  Select a template to define the output structure.
-                </p>
-                <div className="space-y-2 max-h-32 overflow-y-auto border rounded p-3">
-                  {templateItems.length === 0 ? (
-                    <p className="text-sm text-[var(--color-muted-foreground)]">No templates available</p>
-                  ) : (
-                    templateItems.map((template) => (
-                      <div
-                        key={template.id}
-                        className="flex items-center gap-2 p-2 rounded cursor-pointer hover:bg-[var(--color-accent)] transition-colors"
-                        onClick={() => handleSelectTemplate(template)}
-                      >
-                        <input
-                          type="radio"
-                          checked={selectedTemplate?.id === template.id}
-                          onChange={() => {}}
-                          className="cursor-pointer"
-                        />
-                        <div className="flex-1">
-                          <p className="text-sm font-medium">{template.name}</p>
-                          <p className="text-xs text-[var(--color-muted-foreground)]">{template.libraryName}</p>
-                        </div>
-                      </div>
-                    ))
-                  )}
+              {/* Generation Rules */}
+              <div className="flex flex-col h-1/4 bg-[var(--color-card)] rounded-lg border border-[var(--color-border)] overflow-hidden">
+                <div className="p-3 border-b border-[var(--color-border)]">
+                  <h3 className="font-medium text-sm">Generation Rule</h3>
+                </div>
+                <div className="flex-1 overflow-y-auto p-3">
+                  <BuilderItemSelector
+                    libraries={accessibleLibraries}
+                    itemType={LibraryItemType.GENERATION_RULE}
+                    selected={selectedGenerationRule}
+                    onSelect={setSelectedGenerationRule}
+                  />
                 </div>
               </div>
 
-              {/* Generation Rule Selection */}
-              <div>
-                <h2 className="mb-3 font-medium">3. Choose Generation Rule</h2>
-                <p className="mb-3 text-sm text-[var(--color-muted-foreground)]">
-                  Select a generation rule to transform your selections.
-                </p>
-                <div className="space-y-2 max-h-32 overflow-y-auto border rounded p-3">
-                  {generationRuleItems.length === 0 ? (
-                    <p className="text-sm text-[var(--color-muted-foreground)]">No generation rules available</p>
-                  ) : (
-                    generationRuleItems.map((rule) => (
-                      <div
-                        key={rule.id}
-                        className="flex items-center gap-2 p-2 rounded cursor-pointer hover:bg-[var(--color-accent)] transition-colors"
-                        onClick={() => handleSelectGenerationRule(rule)}
-                      >
-                        <input
-                          type="radio"
-                          checked={selectedGenerationRule?.id === rule.id}
-                          onChange={() => {}}
-                          className="cursor-pointer"
-                        />
-                        <div className="flex-1">
-                          <p className="text-sm font-medium">{rule.name}</p>
-                          <p className="text-xs text-[var(--color-muted-foreground)]">{rule.libraryName}</p>
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
+              {/* Format Selector */}
+              <div className="flex-1 min-h-0 overflow-y-auto">
+                <BuilderFormatSelector format={format} onFormatChange={setFormat} />
               </div>
             </div>
 
-            {/* Right Column: Selected Items Summary */}
-            <div className="space-y-4">
-              <div className="border rounded p-4 bg-[var(--color-muted)]">
-                <h3 className="font-medium mb-3">Selected Items</h3>
-                {selectedItems.length === 0 ? (
-                  <p className="text-sm text-[var(--color-muted-foreground)]">None selected</p>
-                ) : (
-                  <div className="space-y-2">
-                    {selectedItems.map((item) => (
-                      <div key={item.id} className="flex items-center justify-between gap-2 p-2 bg-white rounded text-sm">
-                        <span>{item.name}</span>
-                        <button
-                          onClick={() => handleRemoveSelectedItem(item.id)}
-                          className="text-[var(--color-muted-foreground)] hover:text-foreground"
-                        >
-                          <X className="h-4 w-4" />
-                        </button>
-                      </div>
-                    ))}
+            {/* Right: Live Preview */}
+            <div className="flex flex-col bg-[var(--color-card)] rounded-lg border border-[var(--color-border)] overflow-hidden">
+              <div className="p-3 border-b border-[var(--color-border)]">
+                <h3 className="font-medium text-sm">Live Preview</h3>
+              </div>
+              <div className="flex-1 overflow-y-auto p-3">
+                {previewError && (
+                  <div className="text-xs text-[var(--color-destructive)] mb-2 p-2 bg-red-100 rounded">
+                    {previewError}
                   </div>
                 )}
-
-                <Separator className="my-3" />
-
-                <div className="space-y-2 text-sm">
-                  <div>
-                    <p className="text-[var(--color-muted-foreground)]">Template</p>
-                    <p className="font-medium">{selectedTemplate?.name || 'Not selected'}</p>
-                  </div>
-                  <div>
-                    <p className="text-[var(--color-muted-foreground)]">Generation Rule</p>
-                    <p className="font-medium">{selectedGenerationRule?.name || 'Not selected'}</p>
-                  </div>
-                </div>
-
-                <Button
-                  onClick={handleGenerate}
-                  disabled={!canGenerate || isGenerating}
-                  className="w-full mt-4"
-                >
-                  <Wand2 className="mr-2 h-4 w-4" />
-                  {isGenerating ? 'Generating...' : 'Generate Preview'}
-                </Button>
+                {isPreviewLoading && (
+                  <p className="text-xs text-[var(--color-muted-foreground)]">Rendering...</p>
+                )}
+                {preview && !isPreviewLoading && (
+                  <PreviewContent preview={preview} format={format} />
+                )}
+                {!preview && !isPreviewLoading && !previewError && (
+                  <p className="text-xs text-[var(--color-muted-foreground)]">
+                    Select library items, template, and generation rule to see preview
+                  </p>
+                )}
               </div>
             </div>
           </div>
-
-          {preview && <PreviewSection preview={preview} />}
         </>
       )}
     </div>
   );
 }
 
-function PreviewSection({ preview }: { preview: any }) {
+function PreviewContent({
+  preview,
+  format,
+}: {
+  preview: any;
+  format: AcceptanceCriteriaFormat;
+}) {
   return (
-    <>
-      <Separator />
+    <div className="space-y-4">
       <div>
-        <h2 className="mb-3 font-medium">4. Preview</h2>
-        <div className="border rounded p-4 bg-[var(--color-muted)] space-y-4">
-          <div>
-            <h3 className="font-medium text-sm mb-2">User Story Title</h3>
-            <p className="text-sm">{preview.userStoryTitle}</p>
-          </div>
-          <div>
-            <h3 className="font-medium text-sm mb-2">Description</h3>
-            <p className="text-sm whitespace-pre-wrap">{preview.userStoryDescription}</p>
-          </div>
-          {preview.acceptanceCriteria && preview.acceptanceCriteria.length > 0 && (
-            <div>
-              <h3 className="font-medium text-sm mb-2">Acceptance Criteria</h3>
-              <div className="space-y-2">
-                {preview.acceptanceCriteria.map((ac: any, idx: number) => (
-                  <div key={idx} className="text-sm p-2 bg-white rounded">
-                    <p>
-                      <strong>Given</strong> {ac.given}
-                    </p>
-                    <p>
-                      <strong>When</strong> {ac.when}
-                    </p>
-                    <p>
-                      <strong>Then</strong> {ac.then}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+        <h4 className="font-medium text-xs mb-1">User Story</h4>
+        <p className="text-xs">{preview.userStoryTitle}</p>
       </div>
-    </>
+      <div>
+        <h4 className="font-medium text-xs mb-1">Description</h4>
+        <p className="text-xs whitespace-pre-wrap">{preview.userStoryDescription}</p>
+      </div>
+      {preview.acceptanceCriteria && preview.acceptanceCriteria.length > 0 && (
+        <div>
+          <h4 className="font-medium text-xs mb-1">Acceptance Criteria</h4>
+          <div className="space-y-1">
+            {preview.acceptanceCriteria.map((ac: any, idx: number) => (
+              <div key={idx} className="text-xs p-2 bg-[var(--color-muted)] rounded">
+                {format === 'GHERKIN' ? (
+                  <>
+                    <p>
+                      <strong>Given:</strong> {ac.given}
+                    </p>
+                    <p>
+                      <strong>When:</strong> {ac.when}
+                    </p>
+                    <p>
+                      <strong>Then:</strong> {ac.then}
+                    </p>
+                  </>
+                ) : (
+                  <p className="whitespace-pre-wrap">{ac.given}</p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
-function VersionCreatedSuccess({ version, backTo }: { version: any; backTo: string }) {
+function VersionCreatedSuccess({
+  version,
+  backTo,
+  format,
+}: {
+  version: any;
+  backTo: string;
+  format: AcceptanceCriteriaFormat;
+}) {
   return (
     <div className="space-y-4">
       <div className="rounded-lg border border-green-200 bg-green-50 p-6">
@@ -450,26 +312,12 @@ function VersionCreatedSuccess({ version, backTo }: { version: any; backTo: stri
 
       <div>
         <h3 className="font-medium mb-3">Generated Output</h3>
-        <div className="border rounded p-4 bg-[var(--color-muted)] space-y-4">
-          {version.renderedOutput && <PreviewSection preview={version.renderedOutput} />}
+        <div className="border rounded p-4 bg-[var(--color-muted)]">
+          {version.renderedOutput && (
+            <PreviewContent preview={version.renderedOutput} format={format} />
+          )}
         </div>
       </div>
     </div>
   );
-}
-
-async function flattenItems(items: any[], libraryId: string): Promise<any[]> {
-  const result = [];
-  for (const item of items) {
-    result.push(item);
-    try {
-      const children = await libraryItemsApi.listChildren(libraryId, item.id);
-      if (children && children.length > 0) {
-        result.push(...(await flattenItems(children, libraryId)));
-      }
-    } catch {
-      // Silently skip children loading errors
-    }
-  }
-  return result;
 }

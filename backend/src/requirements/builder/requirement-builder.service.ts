@@ -82,6 +82,39 @@ export class RequirementBuilderService {
   }
 
   /**
+   * "Render Preview" — compute rendering without persistence. Read-only,
+   * used for live preview during Builder interaction.
+   */
+  async renderPreview(
+    projectId: string,
+    requirementId: string,
+    userId: string,
+    dto: BuildRequirementVersionDto,
+  ): Promise<{ renderedOutput: any }> {
+    const requirement = await this.requirementsService.findOne(
+      projectId,
+      requirementId,
+    );
+    const selectionsSnapshot = await this.resolveSelections(
+      dto.selections,
+      userId,
+    );
+
+    const { renderedOutput } = await this.renderingService.render({
+      requirementTitle: requirement.title,
+      selectionsSnapshot,
+      customContent: dto.customContent,
+      templateItemId: dto.templateItemId,
+      generationRuleItemId: dto.generationRuleItemId,
+      acceptanceCriteriaFormat: dto.acceptanceCriteriaFormat,
+      selectedAcceptanceCriteriaIds: dto.selectedAcceptanceCriteriaIds,
+      userId,
+    });
+
+    return { renderedOutput };
+  }
+
+  /**
    * "Select/Update Selections" + "Save Builder State": every save creates a
    * new RequirementVersion (the only persistence mechanism `Requirement`
    * actually has for content — it carries no separate draft/current-state
@@ -115,6 +148,8 @@ export class RequirementBuilderService {
         customContent: dto.customContent,
         templateItemId: dto.templateItemId,
         generationRuleItemId: dto.generationRuleItemId,
+        acceptanceCriteriaFormat: dto.acceptanceCriteriaFormat,
+        selectedAcceptanceCriteriaIds: dto.selectedAcceptanceCriteriaIds,
         userId,
       });
 
@@ -128,6 +163,7 @@ export class RequirementBuilderService {
         renderedOutput,
         templateSnapshot,
         generationSnapshot,
+        acceptanceCriteriaFormat: dto.acceptanceCriteriaFormat,
       },
     );
   }

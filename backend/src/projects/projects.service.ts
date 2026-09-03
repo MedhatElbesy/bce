@@ -216,6 +216,7 @@ export class ProjectsService {
       businessId: project.businessId?.toString(),
       name: project.name,
       status: project.status,
+      artifactType: project.artifactType || 'USER_STORY',
       businessProblem: project.businessProblem,
       objective: project.objective,
       targetUsers: project.targetUsers,

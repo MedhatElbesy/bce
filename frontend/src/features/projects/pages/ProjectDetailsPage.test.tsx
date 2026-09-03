@@ -31,6 +31,7 @@ const project: ProjectResponse = {
   ownerUserId: 'u1',
   name: 'My App',
   status: 'draft',
+  artifactType: 'USER_STORY',
   createdBy: 'u1',
   objective: 'Ship the thing',
 };

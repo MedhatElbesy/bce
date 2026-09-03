@@ -55,7 +55,11 @@ export class ProjectAccessGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<ProjectScopedRequest>();
     const projectId = request.params.projectId;
 
-    if (!projectId || !Types.ObjectId.isValid(projectId)) {
+    if (
+      !projectId ||
+      typeof projectId !== 'string' ||
+      !Types.ObjectId.isValid(projectId)
+    ) {
       throw new BadRequestException('Invalid project id.');
     }
 

@@ -8,6 +8,7 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { OwnerType } from '../../common/enums/owner-type.enum';
+import { ArtifactType } from '../schemas/project.schema';
 
 export class CreateProjectDto {
   @IsEnum(OwnerType)
@@ -24,6 +25,10 @@ export class CreateProjectDto {
   @IsNotEmpty()
   @MaxLength(200)
   name: string;
+
+  @IsOptional()
+  @IsEnum(ArtifactType)
+  artifactType?: ArtifactType;
 
   @IsOptional() @IsString() businessProblem?: string;
   @IsOptional() @IsString() objective?: string;

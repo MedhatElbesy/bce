@@ -19,10 +19,12 @@ export function RequirementsListPage({
   projectId,
   backTo,
   detailsPathFor,
+  builderPathFor,
 }: {
   projectId: string;
   backTo: string;
   detailsPathFor: (requirementId: string) => string;
+  builderPathFor?: (requirementId: string) => string;
 }) {
   const requirementsQuery = useRequirementsQuery(projectId);
   const [createOpen, setCreateOpen] = useState(false);
@@ -127,6 +129,7 @@ export function RequirementsListPage({
         onCreated={() => {
           setCreateOpen(false);
         }}
+        builderPathFor={builderPathFor}
       />
 
       {editTarget ? (

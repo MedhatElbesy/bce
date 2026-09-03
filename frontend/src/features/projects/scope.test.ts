@@ -8,6 +8,7 @@ function project(overrides: Partial<ProjectResponse>): ProjectResponse {
     ownerType: 'individual',
     name: 'Project',
     status: 'active',
+    artifactType: 'USER_STORY',
     createdBy: 'u1',
     ...overrides,
   };

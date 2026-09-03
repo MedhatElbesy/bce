@@ -11,6 +11,7 @@ export function PersonalRequirementsPage() {
       projectId={projectId}
       backTo={`/w/personal/projects/${projectId}`}
       detailsPathFor={(requirementId) => `/w/personal/projects/${projectId}/requirements/${requirementId}`}
+      builderPathFor={(requirementId) => `/w/personal/projects/${projectId}/requirements/${requirementId}/builder`}
     />
   );
 }

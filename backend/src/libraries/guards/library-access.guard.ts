@@ -42,7 +42,11 @@ export class LibraryAccessGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<LibraryScopedRequest>();
     const libraryId = request.params.libraryId;
 
-    if (!libraryId || !Types.ObjectId.isValid(libraryId)) {
+    if (
+      !libraryId ||
+      typeof libraryId !== 'string' ||
+      !Types.ObjectId.isValid(libraryId)
+    ) {
       throw new BadRequestException('Invalid library id.');
     }
 

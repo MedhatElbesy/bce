@@ -28,6 +28,7 @@ const personalProject: ProjectResponse = {
   ownerUserId: 'u1',
   name: 'My App',
   status: 'draft',
+  artifactType: 'USER_STORY',
   createdBy: 'u1',
 };
 const companyAProject: ProjectResponse = {
@@ -37,6 +38,7 @@ const companyAProject: ProjectResponse = {
   businessId: 'ba',
   name: 'Company A Project',
   status: 'active',
+  artifactType: 'USER_STORY',
   createdBy: 'u1',
 };
 const companyBProject: ProjectResponse = {
@@ -46,6 +48,7 @@ const companyBProject: ProjectResponse = {
   businessId: 'bb',
   name: 'Company B Project',
   status: 'active',
+  artifactType: 'USER_STORY',
   createdBy: 'u2',
 };
 

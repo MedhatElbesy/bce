@@ -27,6 +27,21 @@ export class RequirementBuilderController {
     return this.builderService.getContext(projectId, requirementId, user.sub);
   }
 
+  @Post('preview')
+  renderPreview(
+    @Param('projectId') projectId: string,
+    @Param('requirementId') requirementId: string,
+    @CurrentUser() user: { sub: string },
+    @Body() dto: BuildRequirementVersionDto,
+  ) {
+    return this.builderService.renderPreview(
+      projectId,
+      requirementId,
+      user.sub,
+      dto,
+    );
+  }
+
   @Post('selections')
   saveSelections(
     @Param('projectId') projectId: string,

@@ -1,9 +1,10 @@
 import { Type } from 'class-transformer';
-import { IsArray, IsObject, IsOptional, ValidateNested } from 'class-validator';
+import { IsArray, IsEnum, IsObject, IsOptional, ValidateNested } from 'class-validator';
 import { SelectedItemSnapshotDto } from './selected-item-snapshot.dto';
 import { RenderedOutputDto } from './rendered-output.dto';
 import { TemplateSnapshotDto } from './template-snapshot.dto';
 import { GenerationSnapshotDto } from './generation-snapshot.dto';
+import { AcceptanceCriteriaFormat } from '../../requirement-versions/schemas/requirement-version.schema';
 
 /**
  * Module 43 is the persistence/versioning layer, not the generation layer:
@@ -35,4 +36,8 @@ export class CreateRequirementVersionDto {
   @ValidateNested()
   @Type(() => GenerationSnapshotDto)
   generationSnapshot: GenerationSnapshotDto;
+
+  @IsOptional()
+  @IsEnum(AcceptanceCriteriaFormat)
+  acceptanceCriteriaFormat?: AcceptanceCriteriaFormat;
 }

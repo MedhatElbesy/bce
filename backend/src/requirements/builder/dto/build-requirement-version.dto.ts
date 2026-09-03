@@ -1,12 +1,14 @@
 import { Type } from 'class-transformer';
 import {
   IsArray,
+  IsEnum,
   IsMongoId,
   IsObject,
   IsOptional,
   ValidateNested,
 } from 'class-validator';
 import { SelectionEntryDto } from './selection-entry.dto';
+import { AcceptanceCriteriaFormat } from '../../../requirement-versions/schemas/requirement-version.schema';
 
 /**
  * The Builder's own contract layered on top of Module 43's
@@ -38,4 +40,12 @@ export class BuildRequirementVersionDto {
 
   @IsMongoId()
   generationRuleItemId: string;
+
+  @IsOptional()
+  @IsEnum(AcceptanceCriteriaFormat)
+  acceptanceCriteriaFormat?: AcceptanceCriteriaFormat;
+
+  @IsOptional()
+  @IsObject()
+  selectedAcceptanceCriteriaIds?: Record<string, string[]>;
 }

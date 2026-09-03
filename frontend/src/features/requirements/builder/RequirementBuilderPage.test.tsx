@@ -136,7 +136,7 @@ describe('RequirementBuilderPage', () => {
     }
   });
 
-  it('should show validation error when trying to generate without selections', async () => {
+  it('should render Save button (not Generate button)', async () => {
     vi.spyOn(builderApi, 'requirementBuilderApi', 'get').mockReturnValue({
       getContext: vi.fn().mockResolvedValue(mockBuilderContext),
     } as any);
@@ -168,8 +168,46 @@ describe('RequirementBuilderPage', () => {
     );
 
     await waitFor(() => {
-      const generateButton = screen.getByRole('button', { name: /generate preview/i });
-      expect(generateButton).toBeDisabled();
+      expect(screen.getByRole('button', { name: /save/i })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /generate/i })).not.toBeInTheDocument();
+    });
+  });
+
+  it('should render format selector for acceptance criteria format', async () => {
+    vi.spyOn(builderApi, 'requirementBuilderApi', 'get').mockReturnValue({
+      getContext: vi.fn().mockResolvedValue(mockBuilderContext),
+    } as any);
+
+    vi.spyOn(libraryItemsApi, 'libraryItemsApi', 'get').mockReturnValue({
+      listRoots: vi.fn().mockResolvedValue(mockLibraryItems),
+    } as any);
+
+    const router = createMemoryRouter(
+      [
+        {
+          path: '/builder',
+          element: (
+            <RequirementBuilderPage
+              projectId="proj-1"
+              requirementId="req-1"
+              backTo="/requirements"
+            />
+          ),
+        },
+      ],
+      { initialEntries: ['/builder'] },
+    );
+
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Acceptance Criteria Format')).toBeInTheDocument();
+      expect(screen.getByText('Gherkin')).toBeInTheDocument();
+      expect(screen.getByText('Bullet Points')).toBeInTheDocument();
     });
   });
 });

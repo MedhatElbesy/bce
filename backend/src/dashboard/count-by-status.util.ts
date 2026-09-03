@@ -15,9 +15,9 @@ export async function countByStatus<S extends string>(
   const counts = await Promise.all(
     statuses.map((status) => countFn({ ...baseFilter, status })),
   );
-  const result = { total: 0 } as Record<S, number> & { total: number };
+  const result: Record<S, number> & { total: number } = { total: 0 } as any;
   statuses.forEach((status, index) => {
-    result[status] = counts[index];
+    (result as Record<string, number>)[status] = counts[index];
     result.total += counts[index];
   });
   return result;

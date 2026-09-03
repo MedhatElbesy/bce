@@ -28,6 +28,7 @@ const project: ProjectResponse = {
   ownerType: 'individual',
   name: 'Acme Website',
   status: 'draft',
+  artifactType: 'USER_STORY',
   createdBy: 'u1',
 };
 
